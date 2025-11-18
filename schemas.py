@@ -12,7 +12,7 @@ Model name is converted to lowercase for the collection name:
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, List
 
 # Example schemas (replace with your own):
 
@@ -37,6 +37,34 @@ class Product(BaseModel):
     price: float = Field(..., ge=0, description="Price in dollars")
     category: str = Field(..., description="Product category")
     in_stock: bool = Field(True, description="Whether product is in stock")
+
+# Coffee shop specific schemas
+
+class MenuItem(BaseModel):
+    """
+    Menu items for Coffee&Sons
+    Collection name: "menuitem"
+    """
+    name: str = Field(..., description="Item name")
+    description: Optional[str] = Field(None, description="Short description of the item")
+    price: float = Field(..., ge=0, description="Price in dollars")
+    category: str = Field(..., description="Category e.g., Espresso, Brew, Pastry")
+    image: Optional[str] = Field(None, description="Public image URL")
+    featured: bool = Field(False, description="Whether to highlight on landing")
+
+class OrderItem(BaseModel):
+    item_id: str = Field(..., description="MenuItem document _id as string")
+    quantity: int = Field(1, ge=1)
+
+class Order(BaseModel):
+    """
+    Orders placed by customers
+    Collection name: "order"
+    """
+    customer_name: str = Field(...)
+    customer_email: Optional[str] = Field(None)
+    items: List[OrderItem] = Field(..., description="List of ordered items")
+    notes: Optional[str] = None
 
 # Add your own schemas here:
 # --------------------------------------------------
